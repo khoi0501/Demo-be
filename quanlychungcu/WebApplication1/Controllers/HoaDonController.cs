@@ -586,49 +586,6 @@ namespace WebApplication1.Controllers
             }
         }
 
-        // ========== PATCH /api/hoadon/{id}/huy ==========
-        [HttpPatch("{id:int}/huy")]
-        public async Task<IActionResult> Huy(int id)
-        {
-            try
-            {
-                var hoaDon = await _context.HoaDons
-                    .Include(h => h.IdCanHoNavigation)
-                    .FirstOrDefaultAsync(h => h.Id == id);
-
-                if (hoaDon == null)
-                    return NotFound(new { success = false, message = "Không tìm thấy hóa đơn" });
-
-                if (hoaDon.TrangThai == 3)
-                    return BadRequest(new { success = false, message = "Không thể hủy hóa đơn đã thanh toán đủ" });
-
-                if (hoaDon.TrangThai == 5)
-                    return BadRequest(new { success = false, message = "Hóa đơn đã bị hủy trước đó" });
-
-                hoaDon.TrangThai = 5; // Đã hủy
-
-                var idNguoiDung = await User.LayIdNguoiDungAsync(_context);
-                if (idNguoiDung.HasValue)
-                    _context.NhatKyHeThongs.Add(new NhatKyHeThong
-                    {
-                        IdNguoiDung = idNguoiDung.Value,
-                        HanhDong = "Hủy",
-                        TenDoiTuong = "HoaDon",
-                        IdDoiTuong = id,
-                        MoTa = $"Hủy hóa đơn {hoaDon.SoHoaDon} căn hộ {hoaDon.IdCanHoNavigation.MaCanHo}",
-                        NgayTao = VnTime.Now
-                    });
-
-                await _context.SaveChangesAsync();
-                return Ok(new { success = true, message = "Hủy hóa đơn thành công" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Lỗi khi hủy hóa đơn {Id}", id);
-                return StatusCode(500, new { success = false, message = "Đã xảy ra lỗi hệ thống" });
-            }
-        }
-
         // ========== DELETE /api/hoadon/{id} ==========
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Xoa(int id)
@@ -644,11 +601,8 @@ namespace WebApplication1.Controllers
                 if (hoaDon == null)
                     return NotFound(new { success = false, message = "Không tìm thấy hóa đơn" });
 
-                if (hoaDon.TrangThai != 0 && hoaDon.TrangThai != 5)
-                    return BadRequest(new { success = false, message = "Chỉ có thể xóa hóa đơn ở trạng thái Nháp hoặc Đã hủy" });
-
-                if (hoaDon.SoTienDaTra > 0 || hoaDon.ThanhToans.Count > 0)
-                    return BadRequest(new { success = false, message = "Không thể xóa hóa đơn đã có giao dịch thanh toán" });
+                if (hoaDon.TrangThai != 0)
+                    return BadRequest(new { success = false, message = "Chỉ có thể xóa hóa đơn ở trạng thái Nháp" });
 
                 var soHoaDon = hoaDon.SoHoaDon;
                 var maCanHo = hoaDon.IdCanHoNavigation.MaCanHo;
