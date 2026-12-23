@@ -1,0 +1,30 @@
+# Secrets & environment config
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.json
+!appsettings.example.json
+
+# Private keys & certificates
+App_Data/*.pem
+*.pem
+
+# Publish profiles & publish output
+Properties/PublishProfiles/
+*.pubxml
+*.pubxml.user
+publish/
+
+# Database dumps / scripts with data
+*.sql
+
+# Build outputs & dependencies
+bin/
+obj/
+node_modules/
+
+# IDE & user files
+.vs/
+*.user
+.env
+.env.*
