@@ -164,6 +164,9 @@ namespace WebApplication1.Controllers
                     })
                     .ToListAsync();
 
+                foreach (var x in tep)
+                    x.DuongDanTep = FileUrlHelper.NormalizeUploadUrl(Request, x.DuongDanTep) ?? x.DuongDanTep;
+
                 await DanhDauDaDocAsync(new[] { id }, idNguoiDung.Value);
 
                 var dto = new ThongBaoCuDanChiTietDTO

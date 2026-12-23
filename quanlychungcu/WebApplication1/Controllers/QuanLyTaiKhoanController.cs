@@ -115,7 +115,7 @@ namespace WebApplication1.Controllers
                 t.trangThaiHoatDong,
                 t.thoiGianKhoaMatKhau,
                 t.hoVaTen,
-                t.anhDaiDien,
+                anhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, t.anhDaiDien),
                 t.idNguoiDung,
                 t.idToaNha,
                 t.tenToaNha,

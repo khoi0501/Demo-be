@@ -101,6 +101,9 @@ namespace WebApplication1.Controllers
                     })
                     .ToListAsync();
 
+                foreach (var acc in accounts)
+                    acc.AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, acc.AnhDaiDien);
+
                 return Ok(new
                 {
                     success = true,
@@ -137,7 +140,7 @@ namespace WebApplication1.Controllers
                     IdTaiKhoan = user.Id,
                     Email = user.Email,
                     HoVaTen = user.IdNguoiDungNavigation?.HoVaTen,
-                    AnhDaiDien = user.IdNguoiDungNavigation?.AnhDaiDien,
+                    AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, user.IdNguoiDungNavigation?.AnhDaiDien),
                     IsAdmin = laAdminHeThong,
                     CoToanQuyen = coToanQuyen,
                     IdPhanLoaiNguoiDung = user.IdPhanLoaiNguoiDung,

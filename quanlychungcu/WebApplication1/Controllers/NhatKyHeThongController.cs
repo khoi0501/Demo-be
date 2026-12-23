@@ -103,6 +103,9 @@ namespace WebApplication1.Controllers
                     })
                     .ToListAsync();
 
+                foreach (var item in items)
+                    item.AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, item.AnhDaiDien);
+
                 // Thống kê nhanh tổng quan toàn hệ thống
                 var totalLogs = await _context.NhatKyHeThongs.CountAsync();
                 var totalThem = await _context.NhatKyHeThongs.CountAsync(x => x.HanhDong.Contains("Thêm") || x.HanhDong.Contains("Tạo"));

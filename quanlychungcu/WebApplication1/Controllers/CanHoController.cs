@@ -143,6 +143,9 @@ namespace WebApplication1.Controllers
                     })
                     .ToListAsync();
 
+                foreach (var c in danhSachCuDan)
+                    c.AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, c.AnhDaiDien);
+
                 // Tính số cư dân đang ở
                 var soCuDanDangO = danhSachCuDan.Count;
 

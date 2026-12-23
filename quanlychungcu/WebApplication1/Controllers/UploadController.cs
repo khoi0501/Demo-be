@@ -40,8 +40,7 @@ namespace WebApplication1.Controllers
                     return BadRequest(new { success = false, message = result.ErrorMessage });
 
                 // Tạo URL công khai để FE dùng hiển thị
-                var request = HttpContext.Request;
-                var baseUrl = $"{request.Scheme}://{request.Host}";
+                var baseUrl = FileUrlHelper.GetBaseUrl(Request);
                 var fileUrl = $"{baseUrl}{result.RelativeUrl}";
 
                 return Ok(new { success = true, message = "Upload ảnh thành công.", url = fileUrl });

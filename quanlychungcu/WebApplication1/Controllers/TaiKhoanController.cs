@@ -130,7 +130,7 @@ namespace WebApplication1.Controllers
                         {
                             token,
                             hoVaTen = user.IdNguoiDungNavigation?.HoVaTen,
-                            anhDaiDien = user.IdNguoiDungNavigation?.AnhDaiDien,
+                            anhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, user.IdNguoiDungNavigation?.AnhDaiDien),
                             isAdmin = laAdminHeThong,
                             coToanQuyen,
                             idPhanLoaiNguoiDung = user.IdPhanLoaiNguoiDung,

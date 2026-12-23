@@ -89,13 +89,7 @@ namespace WebApplication1.Controllers
             return q;
         }
 
-        private string TaoUrl(string? duongDan)
-        {
-            if (string.IsNullOrWhiteSpace(duongDan)) return "";
-            if (duongDan.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return duongDan;
-            var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            return baseUrl + (duongDan.StartsWith('/') ? duongDan : "/" + duongDan);
-        }
+        private string TaoUrl(string? duongDan) => FileUrlHelper.NormalizeUploadUrl(Request, duongDan) ?? "";
 
         private NguoiDangDTO ToNguoiDto(NguoiDung nd, string? canHo = null) => new()
         {

@@ -66,6 +66,9 @@ namespace WebApplication1.Controllers
                     })
                     .ToListAsync();
 
+                foreach (var c in danhSachCuDan)
+                    c.AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, c.AnhDaiDien);
+
                 return Ok(new { success = true, message = "Lấy danh sách cư dân thành công", data = danhSachCuDan });
             }
             catch (Exception ex)
@@ -116,6 +119,9 @@ namespace WebApplication1.Controllers
                     })
                     .ToListAsync();
 
+                foreach (var c in lichSu)
+                    c.AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, c.AnhDaiDien);
+
                 return Ok(new { success = true, message = "Lấy lịch sử cư dân thành công", data = lichSu });
             }
             catch (Exception ex)
@@ -143,7 +149,7 @@ namespace WebApplication1.Controllers
                     .ToListAsync();
 
                 // [MỚI] Loại những người có tài khoản IsAdmin = true
-                var nguoiDungKhaDung = await _context.NguoiDungs
+                var nguoiDungKhaDung = (await _context.NguoiDungs
                     .Where(n => !idNguoiDungDangO.Contains(n.Id)
                                 && n.TrangThai != "Đã chuyển đi"
                                 && !_context.TaiKhoans.Any(t => t.IdNguoiDung == n.Id && t.IsAdmin == true))
@@ -155,7 +161,15 @@ namespace WebApplication1.Controllers
                         n.SoDienThoai,
                         n.AnhDaiDien
                     })
-                    .ToListAsync();
+                    .ToListAsync())
+                    .Select(n => new
+                    {
+                        n.Id,
+                        n.HoVaTen,
+                        n.SoDienThoai,
+                        AnhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, n.AnhDaiDien)
+                    })
+                    .ToList();
 
                 return Ok(new { success = true, message = "Lấy danh sách người dùng khả dụng thành công", data = nguoiDungKhaDung });
             }

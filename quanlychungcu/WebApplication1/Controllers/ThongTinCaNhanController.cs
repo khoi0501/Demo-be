@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Models;
+using WebApplication1.Services;
 
 namespace WebApplication1.Controllers
 {
@@ -78,7 +79,7 @@ namespace WebApplication1.Controllers
                         id = nguoiDung.Id,
                         hoVaTen = nguoiDung.HoVaTen,
                         soDienThoai = nguoiDung.SoDienThoai,
-                        anhDaiDien = nguoiDung.AnhDaiDien,
+                        anhDaiDien = FileUrlHelper.NormalizeUploadUrl(Request, nguoiDung.AnhDaiDien),
                         gioiTinh = nguoiDung.GioiTinh,
                         ngaySinh = nguoiDung.NgaySinh,
                         soCccd = nguoiDung.SoCccd,
