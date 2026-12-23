@@ -77,9 +77,9 @@ namespace WebApplication1.Controllers
                 // Tự động chuyển hóa đơn quá hạn chưa thanh toán đủ sang Quá hạn (4)
                 await HoaDonStatusHelper.SyncOverdueInvoicesAsync(_context, idCanHoFilter: idCanHoList);
 
-                // Lấy hóa đơn - chỉ hóa đơn đã phát hành trở lên (không lấy Nháp)
+                // Lấy hóa đơn - chỉ hóa đơn đã phát hành trở lên (không lấy Nháp và Đã hủy)
                 var query = _context.HoaDons
-                    .Where(h => idCanHoList.Contains(h.IdCanHo) && h.TrangThai >= 1)
+                    .Where(h => idCanHoList.Contains(h.IdCanHo) && h.TrangThai >= 1 && h.TrangThai != 5)
                     .AsQueryable();
 
                 if (thang.HasValue) query = query.Where(h => h.Thang == thang.Value);

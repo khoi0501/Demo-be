@@ -644,8 +644,11 @@ namespace WebApplication1.Controllers
                 if (hoaDon == null)
                     return NotFound(new { success = false, message = "Không tìm thấy hóa đơn" });
 
-                if (hoaDon.TrangThai != 0)
-                    return BadRequest(new { success = false, message = "Chỉ có thể xóa hóa đơn ở trạng thái Nháp" });
+                if (hoaDon.TrangThai != 0 && hoaDon.TrangThai != 5)
+                    return BadRequest(new { success = false, message = "Chỉ có thể xóa hóa đơn ở trạng thái Nháp hoặc Đã hủy" });
+
+                if (hoaDon.SoTienDaTra > 0 || hoaDon.ThanhToans.Count > 0)
+                    return BadRequest(new { success = false, message = "Không thể xóa hóa đơn đã có giao dịch thanh toán" });
 
                 var soHoaDon = hoaDon.SoHoaDon;
                 var maCanHo = hoaDon.IdCanHoNavigation.MaCanHo;
