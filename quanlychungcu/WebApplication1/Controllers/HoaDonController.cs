@@ -366,13 +366,13 @@ namespace WebApplication1.Controllers
                         continue;
                     }
 
-                    try
+                    foreach (var loaiPhi in phiChuaLap)
                     {
-                        var chiTietList = new List<Models.ChiTietHoaDon>();
-                        decimal tongTien = 0;
-
-                        foreach (var loaiPhi in phiChuaLap)
+                        try
                         {
+                            var chiTietList = new List<Models.ChiTietHoaDon>();
+                            decimal tongTien = 0;
+
                             decimal soLuong = 1;
                             decimal donGia = loaiPhi.DonGia;
                             string? dienGiai = null;
@@ -385,7 +385,10 @@ namespace WebApplication1.Controllers
                             else if (loaiPhi.CachTinh == 1) // Theo m²
                             {
                                 if (!canHo.DienTich.HasValue || canHo.DienTich.Value <= 0)
+                                {
+                                    soBoqua++;
                                     continue; // Bỏ qua nếu không có diện tích
+                                }
                                 soLuong = canHo.DienTich.Value;
                                 donGia = loaiPhi.DonGia;
                                 dienGiai = $"Diện tích: {canHo.DienTich.Value:N1} m²";
@@ -400,7 +403,10 @@ namespace WebApplication1.Controllers
                                         cs.Nam == request.Nam);
 
                                 if (chiSo == null || !chiSo.SoLuongTieuThu.HasValue)
+                                {
+                                    soBoqua++;
                                     continue; // Bỏ qua nếu chưa có chỉ số
+                                }
 
                                 soLuong = chiSo.SoLuongTieuThu.Value;
                                 donGia = loaiPhi.DonGia;
@@ -414,7 +420,10 @@ namespace WebApplication1.Controllers
                                     .ToListAsync();
 
                                 if (danhSachXe.Count == 0)
+                                {
+                                    soBoqua++;
                                     continue; // Căn hộ không có xe thì không tính khoản phí này
+                                }
 
                                 var nhomXe = danhSachXe
                                     .GroupBy(p => new
@@ -444,73 +453,79 @@ namespace WebApplication1.Controllers
                                         DonGia = donGiaXe
                                     });
                                 }
+                            }
+
+                            if (loaiPhi.CachTinh != 3)
+                            {
+                                var thanhTien = soLuong * donGia;
+                                tongTien += thanhTien;
+
+                                chiTietList.Add(new Models.ChiTietHoaDon
+                                {
+                                    IdLoaiPhi = loaiPhi.Id,
+                                    DienGiai = dienGiai,
+                                    SoLuong = soLuong,
+                                    DonGia = donGia
+                                });
+                            }
+
+                            if (chiTietList.Count == 0 || tongTien <= 0)
+                            {
+                                soBoqua++;
                                 continue;
                             }
 
-                            var thanhTien = soLuong * donGia;
-                            tongTien += thanhTien;
+                            var ghiChuHoaDon = string.IsNullOrWhiteSpace(request.GhiChu)
+                                ? $"Thanh toán {loaiPhi.TenPhi} căn hộ {canHo.MaCanHo} kỳ {request.Thang}/{request.Nam}."
+                                : request.GhiChu.Trim();
 
-                            chiTietList.Add(new Models.ChiTietHoaDon
+                            var hoaDon = new Models.HoaDon
                             {
-                                IdLoaiPhi = loaiPhi.Id,
-                                DienGiai = dienGiai,
-                                SoLuong = soLuong,
-                                DonGia = donGia
-                            });
-                        }
+                                IdToaNha = canHo.IdToaNha,
+                                IdCanHo = canHo.Id,
+                                Thang = (byte)request.Thang,
+                                Nam = (short)request.Nam,
+                                NgayLap = ngayLap,
+                                HanThanhToan = hanThanhToan,
+                                TongTien = tongTien,
+                                SoTienDaTra = 0,
+                                TrangThai = 0, // Nháp
+                                GhiChu = ghiChuHoaDon,
+                                NguoiTao = idNguoiDung,
+                                NgayTao = VnTime.Now,
+                                SoHoaDon = "TEMP"
+                            };
 
-                        if (chiTietList.Count == 0 || tongTien <= 0)
-                        {
-                            soBoqua++;
-                            continue;
-                        }
+                            _context.HoaDons.Add(hoaDon);
+                            await _context.SaveChangesAsync();
 
-                        var hoaDon = new Models.HoaDon
-                        {
-                            IdToaNha = canHo.IdToaNha,
-                            IdCanHo = canHo.Id,
-                            Thang = (byte)request.Thang,
-                            Nam = (short)request.Nam,
-                            NgayLap = ngayLap,
-                            HanThanhToan = hanThanhToan,
-                            TongTien = tongTien,
-                            SoTienDaTra = 0,
-                            TrangThai = 0, // Nháp
-                            GhiChu = ChuanHoaGhiChuMacDinh(request.GhiChu, canHo.MaCanHo, request.Thang, request.Nam),
-                            NguoiTao = idNguoiDung,
-                            NgayTao = VnTime.Now,
-                            SoHoaDon = "TEMP"
-                        };
+                            hoaDon.SoHoaDon = $"HD{request.Nam:0000}{request.Thang:00}{hoaDon.Id:D4}";
 
-                        _context.HoaDons.Add(hoaDon);
-                        await _context.SaveChangesAsync();
-
-                        hoaDon.SoHoaDon = $"HD{request.Nam:0000}{request.Thang:00}{hoaDon.Id:D4}";
-
-                        foreach (var ct in chiTietList)
-                        {
-                            ct.IdHoaDon = hoaDon.Id;
-                            _context.ChiTietHoaDons.Add(ct);
-                        }
-
-                        if (idNguoiDung.HasValue)
-                            _context.NhatKyHeThongs.Add(new NhatKyHeThong
+                            foreach (var ct in chiTietList)
                             {
-                                IdNguoiDung = idNguoiDung.Value,
-                                HanhDong = "Thêm",
-                                TenDoiTuong = "HoaDon",
-                                IdDoiTuong = hoaDon.Id,
-                                MoTa = $"[Bulk] Tạo hóa đơn {hoaDon.SoHoaDon} căn hộ {canHo.MaCanHo} tháng {request.Thang}/{request.Nam}",
-                                NgayTao = VnTime.Now
-                            });
+                                ct.IdHoaDon = hoaDon.Id;
+                                _context.ChiTietHoaDons.Add(ct);
+                            }
 
-                        await _context.SaveChangesAsync();
-                        soThanhCong++;
-                    }
-                    catch (Exception exInner)
-                    {
-                        _logger.LogWarning(exInner, "Lỗi tạo hóa đơn bulk cho căn hộ {IdCanHo}", canHo.Id);
-                        soLoi++;
+                            if (idNguoiDung.HasValue)
+                                _context.NhatKyHeThongs.Add(new NhatKyHeThong
+                                {
+                                    IdNguoiDung = idNguoiDung.Value,
+                                    HanhDong = "Thêm",
+                                    TenDoiTuong = "HoaDon",
+                                    IdDoiTuong = hoaDon.Id,
+                                    MoTa = $"[Bulk] Tạo hóa đơn {hoaDon.SoHoaDon} ({loaiPhi.TenPhi}) căn hộ {canHo.MaCanHo} tháng {request.Thang}/{request.Nam}",
+                                    NgayTao = VnTime.Now
+                                });
+
+                            await _context.SaveChangesAsync();
+                            soThanhCong++;
+                        }
+                        catch (Exception exInner)
+                        {
+                            _logger.LogWarning(exInner, "Lỗi tạo hóa đơn bulk cho căn hộ {IdCanHo}, phí {IdLoaiPhi}", canHo.Id, loaiPhi.Id);
+                            soLoi++;
+                        }
                     }
                 }
 
